@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-sand-50 text-ink font-sans antialiased;
+}
+
+::selection {
+  @apply bg-terracotta-200 text-ink;
+}
+
+h1, h2, h3, h4 {
+  @apply font-serif;
+}
+
+.container-arca {
+  @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold tracking-wide transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2;
+}
+
+.btn-primary {
+  @apply btn bg-terracotta-500 text-white shadow-soft hover:bg-terracotta-600 hover:-translate-y-0.5 focus-visible:ring-terracotta-400;
+}
+
+.btn-secondary {
+  @apply btn bg-white/10 text-white border border-white/40 backdrop-blur-sm hover:bg-white/20 hover:-translate-y-0.5 focus-visible:ring-white;
+}
+
+.btn-outline {
+  @apply btn bg-transparent text-teal-800 border border-teal-800/30 hover:bg-teal-800 hover:text-white focus-visible:ring-teal-700;
+}
+
+.btn-gold {
+  @apply btn bg-saffron-400 text-ink shadow-soft hover:bg-saffron-500 hover:-translate-y-0.5 focus-visible:ring-saffron-300;
+}
+
+.eyebrow {
+  @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-600;
+}
+
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1.5px;
+  transition: background-size 0.3s ease;
+}
+.link-underline:hover {
+  background-size: 100% 1.5px;
+}
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.pattern-border {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20' viewBox='0 0 40 20'%3E%3Cpath d='M0 10 L10 0 L20 10 L30 0 L40 10 L30 20 L20 10 L10 20 Z' fill='none' stroke='%23d0891a' stroke-opacity='0.5' stroke-width='1'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 40px 20px;
+}
+
+.scrollbar-none::-webkit-scrollbar { display: none; }
+.scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
