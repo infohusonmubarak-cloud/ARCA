@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { NavLink } from "react-router-dom";
 import Reveal from "../components/Reveal";
 import SectionHeading from "../components/SectionHeading";
 import ImagePlaceholder from "../components/ImagePlaceholder";
@@ -179,9 +180,9 @@ export default function GetInvolved() {
           />
           <p className="mt-6 text-white/70 text-sm">
             Have a specific idea for collaboration? Reach out directly via our{" "}
-            <a href="/contact" className="text-saffron-300 link-underline">
+            <NavLink to="/contact" className="text-saffron-300 link-underline">
               contact page
-            </a>
+            </NavLink>
             .
           </p>
         </div>
