@@ -148,7 +148,7 @@ async function main() {
   });
 
   console.log(`\nDone. Admin account ready: ${admin.email} (role: ${admin.role}).`);
-  console.log("Log in at /#/admin/login, and set up 2FA from the Security page - strongly recommended.");
+  console.log("Log in at /admin/login, and set up 2FA from the Security page - strongly recommended.");
   rl?.close();
   process.exit(0);
 }

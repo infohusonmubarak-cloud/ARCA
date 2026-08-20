@@ -5,10 +5,11 @@ PostgreSQL backend (`server/`) that handles donations (via Stripe), the
 Contact/Volunteer/Newsletter forms, and an admin panel.
 
 Frontend and backend are separate deployables even though they live in one
-repo: the frontend is static (GitHub Pages), the backend needs a real Node
-process and a database (Render/Railway/Fly.io — GitHub Pages can't run
-either). One repo just means one place for issues/PRs and no duplicated
-tooling; it doesn't change how each half deploys.
+repo: the frontend is a static Vite build (deployed to Vercel), the backend
+needs a real, persistent Node process and a database (Render — Vercel's
+serverless functions aren't a good fit for a long-lived Express + Prisma +
+DB-connection setup). One repo just means one place for issues/PRs and no
+duplicated tooling; it doesn't change how each half deploys.
 
 ## Getting started (frontend)
 
@@ -40,13 +41,13 @@ npm run dev
 npm run build
 ```
 
-Outputs a static site to `dist/`, deployable to any static host (Netlify, Vercel, Cloudflare Pages, GitHub Pages, etc.).
+Outputs a static site to `dist/`, deployable to any static host — this project is set up for Vercel specifically (see `vercel.json`'s SPA rewrite rule, needed so React Router can handle client-side routes like `/donate` on a direct load or refresh).
 
 ## Deployment
 
-**Frontend:** deployed to GitHub Pages via `.github/workflows/deploy.yml` on every push to `main`. It needs one repository variable set once: go to **Settings → Secrets and variables → Actions → Variables** and add `VITE_API_URL` pointing at the deployed backend (e.g. `https://arca-api.onrender.com`) — Vite bakes this into the JS bundle at build time, so the workflow won't pick up a change until the next push after you set it.
+**Frontend:** deployed to Vercel, which builds and redeploys automatically on every push to `main` once the GitHub repo is connected there (Vercel auto-detects the Vite preset — no config needed beyond that). It needs one environment variable set in the Vercel dashboard: `VITE_API_URL`, pointing at the deployed backend (e.g. `https://arca-api.onrender.com`) — Vite bakes this into the JS bundle at build time, so a change there triggers a redeploy rather than taking effect instantly.
 
-**Backend:** needs a real Node host + PostgreSQL database — GitHub Pages can't run either. Full step-by-step instructions (Render, plus the Stripe account/webhook setup) are in **[server/README.md](server/README.md)**.
+**Backend:** needs a real Node host + PostgreSQL database — deployed on Render. Full step-by-step instructions (plus the Stripe account/webhook setup) are in **[server/README.md](server/README.md)** and **[DEPLOYMENT.md](DEPLOYMENT.md)**.
 
 ## Project structure
 
@@ -67,7 +68,7 @@ The Donate, Contact, Volunteer, and Newsletter forms are wired to a real backend
 
 ### Admin panel
 
-A login-gated admin area lives at `/#/admin/login` (e.g. `https://infohusonmubarak-cloud.github.io/ARCA/#/admin/login`). It's part of this same frontend build — protection comes from the backend requiring a valid JWT on every admin API call, not from the route being hidden. From it you can:
+A login-gated admin area lives at `/admin/login` (e.g. `https://<your-vercel-domain>/admin/login`). It's part of this same frontend build — protection comes from the backend requiring a valid JWT on every admin API call, not from the route being hidden. From it you can:
 
 - View a dashboard: total raised, recent donations, a monthly-totals bar chart.
 - View volunteer sign-ups and mark them contacted.

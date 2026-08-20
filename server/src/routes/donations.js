@@ -33,8 +33,11 @@ donationsRouter.post("/checkout", publicFormLimiter, validateBody(donationChecko
         },
       ],
       metadata: { donorName, donorEmail, frequency },
-      success_url: `${frontendUrl}/#/donate/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${frontendUrl}/#/donate`,
+      // Clean paths (no /#/ hash prefix) — the frontend now uses
+      // BrowserRouter, not HashRouter, so it relies on the host serving
+      // index.html for any path (see vercel.json's SPA rewrite).
+      success_url: `${frontendUrl}/donate/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${frontendUrl}/donate`,
     });
 
     await prisma.donation.create({

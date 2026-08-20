@@ -77,7 +77,7 @@ async function adminRequest(path, options = {}) {
     const refreshed = await refreshAccessToken();
     if (!refreshed) {
       clearSession();
-      window.location.href = "/#/admin/login";
+      window.location.href = "/admin/login";
       throw err;
     }
     return request(`/api/admin${path}`, withAuth(getAccessToken()));

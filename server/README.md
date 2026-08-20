@@ -63,7 +63,7 @@ Defined in `prisma/schema.prisma`, five tables:
 1. Frontend calls `POST /api/donations/checkout` with an amount, frequency (one-time/monthly), donor name, and email.
 2. The backend creates a Stripe Checkout Session (`mode: 'payment'` for one-time, `mode: 'subscription'` for monthly) and a matching `Donation` row with `status: PENDING`, then returns the Checkout URL.
 3. The frontend redirects the browser to that URL — card entry happens entirely on Stripe's hosted page. **The backend and frontend never see or store a card number.**
-4. Stripe redirects back to `/#/donate/success?session_id=...` regardless of outcome. That page asks the backend for the donation's current status — which is `PENDING` until step 5 has happened.
+4. Stripe redirects back to `/donate/success?session_id=...` regardless of outcome. That page asks the backend for the donation's current status — which is `PENDING` until step 5 has happened.
 5. Stripe sends a `checkout.session.completed` webhook event to `POST /api/webhooks/stripe`, which verifies the event's signature and flips the `Donation` row to `PAID`. This is the source of truth for whether a donation actually succeeded — the success-page redirect alone is not (a user can close the tab, lose connection, etc. after paying).
 
 ### Testing the Stripe flow locally
@@ -92,7 +92,7 @@ nonprofit sites.
   moment a newer one is issued from it, which turns a stolen-and-replayed
   token into a detectable event (a `refresh_failed` log line) rather than a
   silent takeover. Delivered to the frontend in the response body (not an
-  httpOnly cookie) because the frontend (GitHub Pages) and backend (Render)
+  httpOnly cookie) because the frontend (Vercel) and backend (Render)
   are on different domains — cross-site cookies need `SameSite=None`,
   which only works over HTTPS and breaks local dev. This is a documented
   tradeoff: httpOnly cookies resist XSS better, but aren't practical for
@@ -102,7 +102,7 @@ nonprofit sites.
   addition to the IP-based rate limit on `/login` — so a distributed
   attack (many IPs, one account) is still stopped.
 - **Two-factor authentication (TOTP)**: optional per admin, enabled from
-  the admin panel's Security page (`/#/admin/security`) with any
+  the admin panel's Security page (`/admin/security`) with any
   standard authenticator app. The secret is encrypted at rest
   (`totpSecretEnc`, AES-256-GCM via `TOTP_ENCRYPTION_KEY`) so a raw
   database dump alone doesn't hand over anyone's 2FA. **Strongly
@@ -204,8 +204,8 @@ These are exact steps for [Render](https://render.com), which has a free Postgre
    - `JWT_SECRET` — a long random string (generate it as shown in the table above).
    - `STRIPE_SECRET_KEY` — from your Stripe Dashboard (test key first).
    - `STRIPE_WEBHOOK_SECRET` — see step 5, you'll come back to this.
-   - `FRONTEND_URL` — `https://infohusonmubarak-cloud.github.io/ARCA`
-   - `ALLOWED_ORIGINS` — `https://infohusonmubarak-cloud.github.io`
+   - `FRONTEND_URL` — your Vercel deployment URL (e.g. `https://arca.vercel.app`, or your custom domain once one's attached). No trailing slash.
+   - `ALLOWED_ORIGINS` — the same Vercel URL.
    - `TOTP_ENCRYPTION_KEY` — a long random hex string (generate it as shown in the table above). Keep a backup somewhere safe — losing it invalidates every admin's 2FA setup.
    - `NODE_ENV` — `production`
 
@@ -213,26 +213,28 @@ These are exact steps for [Render](https://render.com), which has a free Postgre
 
 5. **Create the Stripe webhook** now that you have a real backend URL. In the [Stripe Dashboard → Developers → Webhooks](https://dashboard.stripe.com/webhooks), add an endpoint: `https://arca-api.onrender.com/api/webhooks/stripe`, listening for at least `checkout.session.completed`, `checkout.session.async_payment_failed`, `customer.subscription.deleted`, and `charge.refunded`. Stripe gives you a signing secret (`whsec_...`) — set that as `STRIPE_WEBHOOK_SECRET` in Render's environment tab (this triggers a redeploy).
 
-6. **Point the frontend at it.** In the GitHub repo: **Settings → Secrets and variables → Actions → Variables**, add `VITE_API_URL` = `https://arca-api.onrender.com`. Push anything to `main` (or re-run the Pages workflow) to rebuild the frontend with that value baked in.
+6. **Point the frontend at it.** In the Vercel dashboard for this project: **Settings → Environment Variables**, add `VITE_API_URL` = `https://arca-api.onrender.com`. Redeploy (Vercel does this automatically on the next push, or trigger one manually) to rebuild with that value baked in.
 
 7. **Create your production admin login.** Render's dashboard has a **Shell** tab for the web service — open it and run:
    ```bash
    npm run create-admin
    ```
    It prompts for an email and password right there in the shell.
-   Then log in at `/#/admin/login` and turn on 2FA immediately from the Security page — this is the account that can see donor emails, mark donations, and export the newsletter list, so it's worth the 60 seconds.
+   Then log in at `/admin/login` and turn on 2FA immediately from the Security page — this is the account that can see donor emails, mark donations, and export the newsletter list, so it's worth the 60 seconds.
 
-8. **HTTPS**: both GitHub Pages and Render serve everything over HTTPS automatically — there's no toggle to find, it's just on. Confirm by checking the padlock on both URLs once live; if either ever shows plain `http://`, something's misconfigured (e.g. a custom domain added without its own certificate).
+8. **HTTPS**: both Vercel and Render serve everything over HTTPS automatically — there's no toggle to find, it's just on. Confirm by checking the padlock on both URLs once live; if either ever shows plain `http://`, something's misconfigured (e.g. a custom domain added without its own certificate).
+
+For the full ordered version of all of this (including the Stripe test-donation walkthrough and switching to live mode), see **[DEPLOYMENT.md](../DEPLOYMENT.md)** in the repo root — treat that as the canonical checklist and this section as background on *why* each piece is set up the way it is.
 
 ## What you (the human) still need to do
 
 I can write and verify all of the code above, but these steps require you specifically:
 
-- **Create a Render (or Railway/Fly.io) account** and go through the deployment steps above — account creation and billing setup can't be done by an AI tool on your behalf.
+- **Create a Render account** and a Vercel account, and go through the deployment steps above — account creation and billing setup can't be done by an AI tool on your behalf.
 - **Create a Stripe account** at [stripe.com](https://stripe.com) and get your API keys from the Dashboard. Start in test mode (no real account/banking details needed yet) — the site works end-to-end with test-mode keys and Stripe's test card numbers.
 - **Decide how ARCA receives donated funds before going live with real payments.** Stripe will ask, when you activate a live account, whether it's paying out to an individual, a registered business/nonprofit entity, or (common for grassroots groups without their own 501(c)(3)/equivalent registration) a **fiscal sponsor** — an established nonprofit that receives funds on your behalf and passes them through, usually for a small percentage fee. If ARCA doesn't yet have its own registered nonprofit status or a bank account in the organization's name, look into a fiscal sponsor before flipping Stripe to live mode — Stripe's payout destination has to match a real, verifiable bank account and legal entity.
 - **Switch Stripe from test to live mode** when ready: get live API keys (`sk_live_...`), create a *second* webhook endpoint in live mode (test and live mode webhooks are separate), and update Render's environment variables. Do this only after the fiscal-sponsor/bank-account question above is settled.
-- **Set the environment variables** listed above in Render's dashboard and in the GitHub repo's Actions variables — I've told you exactly what each one should be, but I don't have access to your Render or GitHub account settings to enter them myself.
-- **(Optional) Custom domain / DNS**, if ARCA wants something like `arcaculture.org` instead of the default GitHub Pages / Render URLs. Both GitHub Pages and Render support custom domains with instructions in their own dashboards once you own a domain.
-- **Turn on 2FA on your own GitHub and Render accounts** (not the ARCA admin panel — your actual account logins on those platforms). This is worth saying plainly: for a small site like this, a weak or reused password on *your* GitHub or hosting account is a bigger realistic risk than anything in the application code — it's the one thing that can hand over the entire deploy pipeline, database credentials, and Stripe keys in one step. Both platforms have this under their account security settings; it takes a few minutes.
+- **Set the environment variables** listed above in Render's dashboard and Vercel's dashboard — I've told you exactly what each one should be, but I don't have access to your Render or Vercel account settings to enter them myself.
+- **(Optional) Custom domain / DNS**, if ARCA wants something like `arcaculture.org` instead of the default `vercel.app`/`onrender.com` URLs. Both Vercel and Render support custom domains with instructions in their own dashboards once you own a domain.
+- **Turn on 2FA on your own GitHub, Vercel, Render, and Stripe accounts** (not the ARCA admin panel — your actual account logins on those platforms). This is worth saying plainly: for a small site like this, a weak or reused password on any of these is a bigger realistic risk than anything in the application code — each one alone can hand over the deploy pipeline, database credentials, or the ability to move money. All four have this under their account security settings; it takes a few minutes per account.
 - **Enable 2FA on the ARCA admin account itself** once it's created (step 7 above) — the code supports it, but turning it on is a deliberate action only you can take after logging in.
