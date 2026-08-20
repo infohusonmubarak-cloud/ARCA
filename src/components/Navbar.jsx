@@ -5,6 +5,7 @@ import logo from "../assets/logo.png";
 const LINKS = [
   { to: "/about", label: "About" },
   { to: "/programs", label: "Programs" },
+  { to: "/courses", label: "Our Courses" },
   { to: "/gallery", label: "Gallery & Stories" },
   { to: "/get-involved", label: "Get Involved" },
   { to: "/contact", label: "Contact" },

@@ -1,27 +1,35 @@
 import { useState } from "react";
+import { Mail, Phone, MapPin } from "lucide-react";
 import Reveal from "../components/Reveal";
-import { PetalMark, Sunburst } from "../components/Motif";
-
-const SOCIALS = [
-  { label: "Facebook", href: "https://facebook.com" },
-  { label: "Instagram", href: "https://instagram.com" },
-  { label: "YouTube", href: "https://youtube.com" },
-];
+import { PetalMark } from "../components/Motif";
+import { api } from "../lib/api";
+import { PHONE_DISPLAY, PHONE_TEL, EMAIL, SOCIALS } from "../lib/contactInfo";
 
 function ContactForm() {
-  const [submitted, setSubmitted] = useState(false);
-  const [name, setName] = useState("");
+  const [status, setStatus] = useState("idle"); // idle | loading | success | error
+  const [error, setError] = useState("");
+  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "", website: "" });
 
-  const handleSubmit = (e) => {
+  const update = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
+    setStatus("loading");
+    setError("");
+    try {
+      await api.submitContact(form);
+      setStatus("success");
+    } catch (err) {
+      setStatus("error");
+      setError(err.message || "Something went wrong. Please try again.");
+    }
   };
 
-  if (submitted) {
+  if (status === "success") {
     return (
       <div className="rounded-2xl bg-teal-50 border border-teal-800/15 p-8 text-center">
         <h3 className="font-serif text-xl font-semibold text-teal-950 mb-2">
-          Thank you, {name.split(" ")[0] || "friend"}.
+          Thank you, {form.name.split(" ")[0] || "friend"}.
         </h3>
         <p className="text-ink-soft/80 text-sm">
           We've received your message and will respond within 2–3 business days.
@@ -40,8 +48,8 @@ function ContactForm() {
           <input
             id="c-name"
             required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
+            value={form.name}
+            onChange={update("name")}
             className="w-full rounded-xl border border-teal-900/15 px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
           />
         </div>
@@ -53,6 +61,8 @@ function ContactForm() {
             id="c-email"
             type="email"
             required
+            value={form.email}
+            onChange={update("email")}
             className="w-full rounded-xl border border-teal-900/15 px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
           />
         </div>
@@ -64,6 +74,8 @@ function ContactForm() {
         <input
           id="c-subject"
           required
+          value={form.subject}
+          onChange={update("subject")}
           className="w-full rounded-xl border border-teal-900/15 px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
         />
       </div>
@@ -75,12 +87,25 @@ function ContactForm() {
           id="c-message"
           rows={5}
           required
+          value={form.message}
+          onChange={update("message")}
           className="w-full rounded-xl border border-teal-900/15 px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
         />
       </div>
-      <button type="submit" className="btn-primary w-full sm:w-auto">
-        Send Message
+      <input
+        type="text"
+        name="website"
+        value={form.website}
+        onChange={update("website")}
+        tabIndex={-1}
+        autoComplete="off"
+        className="hidden"
+        aria-hidden="true"
+      />
+      <button type="submit" disabled={status === "loading"} className="btn-primary w-full sm:w-auto">
+        {status === "loading" ? "Sending…" : "Send Message"}
       </button>
+      {status === "error" && <p className="text-sm text-rose-700">{error}</p>}
     </form>
   );
 }
@@ -113,17 +138,27 @@ export default function Contact() {
           <div className="lg:col-span-2 space-y-6">
             <Reveal delay={100} className="rounded-2xl border border-teal-900/10 p-7">
               <div className="w-11 h-11 rounded-xl bg-teal-800 flex items-center justify-center mb-4">
-                <Sunburst className="w-5 h-5 text-white" />
+                <Mail className="w-5 h-5 text-white" strokeWidth={1.75} />
               </div>
               <h3 className="font-serif text-lg font-semibold text-teal-950 mb-1">Email</h3>
-              <a href="mailto:hello@arcaculture.org" className="text-sm text-teal-800 link-underline">
-                hello@arcaculture.org
+              <a href={`mailto:${EMAIL}`} className="text-sm text-teal-800 link-underline break-all">
+                {EMAIL}
+              </a>
+            </Reveal>
+
+            <Reveal delay={140} className="rounded-2xl border border-teal-900/10 p-7">
+              <div className="w-11 h-11 rounded-xl bg-terracotta-500 flex items-center justify-center mb-4">
+                <Phone className="w-5 h-5 text-white" strokeWidth={1.75} />
+              </div>
+              <h3 className="font-serif text-lg font-semibold text-teal-950 mb-1">Phone</h3>
+              <a href={`tel:${PHONE_TEL}`} className="text-sm text-teal-800 link-underline">
+                {PHONE_DISPLAY}
               </a>
             </Reveal>
 
             <Reveal delay={180} className="rounded-2xl border border-teal-900/10 p-7">
-              <div className="w-11 h-11 rounded-xl bg-terracotta-500 flex items-center justify-center mb-4">
-                <Sunburst className="w-5 h-5 text-white" />
+              <div className="w-11 h-11 rounded-xl bg-saffron-400 flex items-center justify-center mb-4">
+                <MapPin className="w-5 h-5 text-white" strokeWidth={1.75} />
               </div>
               <h3 className="font-serif text-lg font-semibold text-teal-950 mb-1">Location</h3>
               <p className="text-sm text-ink-soft/80 leading-relaxed">
@@ -143,11 +178,11 @@ export default function Contact() {
                     key={s.label}
                     href={s.href}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     aria-label={s.label}
-                    className="w-10 h-10 rounded-full border border-teal-900/15 flex items-center justify-center text-sm text-teal-800 hover:bg-teal-800 hover:text-white transition"
+                    className="w-10 h-10 rounded-full border border-teal-900/15 flex items-center justify-center text-teal-800 hover:bg-teal-800 hover:text-white transition"
                   >
-                    {s.label[0]}
+                    <s.Icon className="w-[18px] h-[18px]" />
                   </a>
                 ))}
               </div>

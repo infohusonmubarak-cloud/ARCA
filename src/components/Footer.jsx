@@ -1,12 +1,7 @@
 import { NavLink } from "react-router-dom";
 import logo from "../assets/logo.png";
 import NewsletterForm from "./NewsletterForm";
-
-const SOCIALS = [
-  { label: "Facebook", href: "https://facebook.com" },
-  { label: "Instagram", href: "https://instagram.com" },
-  { label: "YouTube", href: "https://youtube.com" },
-];
+import { PHONE_DISPLAY, PHONE_TEL, EMAIL, SOCIALS } from "../lib/contactInfo";
 
 export default function Footer() {
   return (
@@ -29,6 +24,7 @@ export default function Footer() {
           </h3>
           <ul className="space-y-3 text-sm text-white/75">
             <li><NavLink to="/about" className="hover:text-white transition">About Us</NavLink></li>
+            <li><NavLink to="/constitution" className="hover:text-white transition">Our Constitution</NavLink></li>
             <li><NavLink to="/programs" className="hover:text-white transition">Our Programs</NavLink></li>
             <li><NavLink to="/gallery" className="hover:text-white transition">Gallery &amp; Stories</NavLink></li>
             <li><NavLink to="/get-involved" className="hover:text-white transition">Get Involved</NavLink></li>
@@ -42,20 +38,29 @@ export default function Footer() {
           </h3>
           <ul className="space-y-3 text-sm text-white/75">
             <li><NavLink to="/contact" className="hover:text-white transition">Contact Us</NavLink></li>
-            <li><a href="mailto:hello@arcaculture.org" className="hover:text-white transition">hello@arcaculture.org</a></li>
+            <li>
+              <a href={`mailto:${EMAIL}`} className="hover:text-white transition break-all">
+                {EMAIL}
+              </a>
+            </li>
+            <li>
+              <a href={`tel:${PHONE_TEL}`} className="hover:text-white transition">
+                {PHONE_DISPLAY}
+              </a>
+            </li>
             <li>Cox's Bazar, Bangladesh</li>
           </ul>
-          <div className="flex gap-4 mt-5">
+          <div className="flex gap-3 mt-5">
             {SOCIALS.map((s) => (
               <a
                 key={s.label}
                 href={s.href}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label={s.label}
-                className="w-9 h-9 rounded-full border border-white/25 flex items-center justify-center text-xs hover:bg-white/10 hover:border-white/50 transition"
+                className="w-9 h-9 rounded-full border border-white/25 flex items-center justify-center hover:bg-white/10 hover:border-white/50 transition"
               >
-                {s.label[0]}
+                <s.Icon className="w-4 h-4" />
               </a>
             ))}
           </div>

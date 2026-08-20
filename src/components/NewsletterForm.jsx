@@ -1,14 +1,24 @@
 import { useState } from "react";
+import { api } from "../lib/api";
 
 export default function NewsletterForm({ variant = "dark" }) {
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState("idle"); // idle | success
+  const [website, setWebsite] = useState(""); // honeypot
+  const [status, setStatus] = useState("idle"); // idle | loading | success | error
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!email) return;
-    // Hook up to a real mailing-list provider (Mailchimp, Buttondown, etc.) at integration time.
-    setStatus("success");
+    setStatus("loading");
+    setError("");
+    try {
+      await api.subscribeNewsletter(email, website);
+      setStatus("success");
+    } catch (err) {
+      setStatus("error");
+      setError(err.message || "Something went wrong. Please try again.");
+    }
   };
 
   const light = variant === "light";
@@ -39,9 +49,22 @@ export default function NewsletterForm({ variant = "dark" }) {
             : "bg-white/10 text-white border border-white/30 focus-visible:ring-saffron-300 placeholder:text-white/50"
         }`}
       />
-      <button type="submit" className={light ? "btn-outline" : "btn-gold"}>
-        Subscribe
+      <input
+        type="text"
+        name="website"
+        value={website}
+        onChange={(e) => setWebsite(e.target.value)}
+        tabIndex={-1}
+        autoComplete="off"
+        className="hidden"
+        aria-hidden="true"
+      />
+      <button type="submit" disabled={status === "loading"} className={light ? "btn-outline" : "btn-gold"}>
+        {status === "loading" ? "Subscribing…" : "Subscribe"}
       </button>
+      {status === "error" && (
+        <p className={`text-xs ${light ? "text-rose-700" : "text-rose-300"} sm:basis-full`}>{error}</p>
+      )}
     </form>
   );
 }

@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DonationStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELED
+  REFUNDED
+}
+
+enum DonationFrequency {
+  ONE_TIME
+  MONTHLY
+}
+
+enum AdminRole {
+  ADMIN
+  SUPERADMIN
+}
+
+model Donation {
+  id                    String            @id @default(cuid())
+  amountCents           Int
+  currency              String            @default("usd")
+  frequency             DonationFrequency @default(ONE_TIME)
+  donorName             String
+  donorEmail            String
+  status                DonationStatus    @default(PENDING)
+  stripeCheckoutId      String?           @unique
+  stripeSubscriptionId  String?           @unique
+  stripePaymentIntentId String?
+  stripeCustomerId      String?
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+
+  @@index([status])
+  @@index([donorEmail])
+  @@index([createdAt])
+}
+
+model Volunteer {
+  id           String   @id @default(cuid())
+  name         String
+  email        String
+  phone        String?
+  interestArea String
+  message      String?
+  contacted    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@index([contacted])
+  @@index([createdAt])
+}
+
+model ContactSubmission {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([read])
+  @@index([createdAt])
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model AdminUser {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  passwordHash   String
+  role           AdminRole @default(ADMIN)
+  createdAt      DateTime  @default(now())
+  lastLoginAt    DateTime?
+
+  // Brute-force lockout: incremented on each failed login, reset on success.
+  failedAttempts Int       @default(0)
+  lockedUntil    DateTime?
+
+  // TOTP two-factor auth (opt-in per admin). Secret is encrypted at rest
+  // (see src/lib/crypto.js) — never stored or logged in plaintext.
+  totpSecretEnc  String?
+  totpEnabled    Boolean   @default(false)
+
+  refreshTokens  RefreshToken[]
+}
+
+// Opaque refresh tokens, hashed at rest (like a password) so a DB read alone
+// can't be used to mint sessions. One row per issued token; rotated on each
+// use, revocable on logout, and naturally multi-device (one row per device).
+model RefreshToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  admin     AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  adminId   String
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+
+  @@index([adminId])
+}

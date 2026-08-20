@@ -4,6 +4,7 @@ import Reveal from "../components/Reveal";
 import SectionHeading from "../components/SectionHeading";
 import ImagePlaceholder from "../components/ImagePlaceholder";
 import { PetalMark } from "../components/Motif";
+import { api } from "../lib/api";
 
 const VOLUNTEER_ROLES = [
   "Language & literacy teaching",
@@ -15,17 +16,38 @@ const VOLUNTEER_ROLES = [
 ];
 
 function VolunteerForm() {
-  const [submitted, setSubmitted] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", role: VOLUNTEER_ROLES[0], message: "" });
+  const [status, setStatus] = useState("idle"); // idle | loading | success | error
+  const [error, setError] = useState("");
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    role: VOLUNTEER_ROLES[0],
+    message: "",
+    website: "",
+  });
 
   const update = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
+    setStatus("loading");
+    setError("");
+    try {
+      await api.submitVolunteer({
+        name: form.name,
+        email: form.email,
+        interestArea: form.role,
+        message: form.message,
+        website: form.website,
+      });
+      setStatus("success");
+    } catch (err) {
+      setStatus("error");
+      setError(err.message || "Something went wrong. Please try again.");
+    }
   };
 
-  if (submitted) {
+  if (status === "success") {
     return (
       <div className="rounded-2xl bg-teal-50 border border-teal-800/15 p-8 text-center">
         <h3 className="font-serif text-xl font-semibold text-teal-950 mb-2">Thank you, {form.name.split(" ")[0] || "friend"}.</h3>
@@ -93,9 +115,20 @@ function VolunteerForm() {
           className="w-full rounded-xl border border-teal-900/15 px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
         />
       </div>
-      <button type="submit" className="btn-primary w-full sm:w-auto">
-        Submit interest
+      <input
+        type="text"
+        name="website"
+        value={form.website}
+        onChange={update("website")}
+        tabIndex={-1}
+        autoComplete="off"
+        className="hidden"
+        aria-hidden="true"
+      />
+      <button type="submit" disabled={status === "loading"} className="btn-primary w-full sm:w-auto">
+        {status === "loading" ? "Submitting…" : "Submit interest"}
       </button>
+      {status === "error" && <p className="text-sm text-rose-700">{error}</p>}
     </form>
   );
 }

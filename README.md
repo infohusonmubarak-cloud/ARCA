@@ -1,15 +1,38 @@
 # ARCA — Arakan Rohingya Cultural Association
 
-Website for ARCA, built with React, React Router, and Tailwind CSS.
+Website for ARCA: a React + Tailwind frontend (this folder) and a Node/Express +
+PostgreSQL backend (`server/`) that handles donations (via Stripe), the
+Contact/Volunteer/Newsletter forms, and an admin panel.
 
-## Getting started
+Frontend and backend are separate deployables even though they live in one
+repo: the frontend is static (GitHub Pages), the backend needs a real Node
+process and a database (Render/Railway/Fly.io — GitHub Pages can't run
+either). One repo just means one place for issues/PRs and no duplicated
+tooling; it doesn't change how each half deploys.
+
+## Getting started (frontend)
 
 ```bash
 npm install
+cp .env.example .env   # set VITE_API_URL to your local backend, e.g. http://localhost:4000
 npm run dev
 ```
 
 Then open the printed local URL (usually `http://localhost:5173`).
+
+## Getting started (backend)
+
+See **[server/README.md](server/README.md)** for the full guide — local setup,
+database schema, Stripe webhook testing, and deployment. Quick version:
+
+```bash
+cd server
+npm install
+cp .env.example .env   # fill in DATABASE_URL, JWT_SECRET, Stripe keys, etc.
+npx prisma migrate dev --name init
+npm run create-admin   # prompts for email + password interactively
+npm run dev
+```
 
 ## Build for production
 
@@ -19,22 +42,39 @@ npm run build
 
 Outputs a static site to `dist/`, deployable to any static host (Netlify, Vercel, Cloudflare Pages, GitHub Pages, etc.).
 
+## Deployment
+
+**Frontend:** deployed to GitHub Pages via `.github/workflows/deploy.yml` on every push to `main`. It needs one repository variable set once: go to **Settings → Secrets and variables → Actions → Variables** and add `VITE_API_URL` pointing at the deployed backend (e.g. `https://arca-api.onrender.com`) — Vite bakes this into the JS bundle at build time, so the workflow won't pick up a change until the next push after you set it.
+
+**Backend:** needs a real Node host + PostgreSQL database — GitHub Pages can't run either. Full step-by-step instructions (Render, plus the Stripe account/webhook setup) are in **[server/README.md](server/README.md)**.
+
 ## Project structure
 
-- `src/pages/` — one file per route (Home, About, Programs, Gallery, Get Involved, Donate, Contact).
+- `src/pages/` — one file per public route (Home, About, Programs, Gallery, Get Involved, Donate + DonateSuccess, Contact).
+- `src/admin/` — the admin panel (login, dashboard, volunteers/contacts/newsletter management), gated behind `/admin/*` and a JWT login — see [Admin panel](#admin-panel) below.
 - `src/components/` — shared UI: Navbar, Footer, forms, animated counters, testimonial carousel, image placeholders, decorative motifs.
+- `src/lib/api.js` — the frontend's one point of contact with the backend API.
 - `tailwind.config.js` — the color system (teal/terracotta/saffron/rose), fonts (Fraunces + Inter), and animation tokens. Adjust colors here to retheme the whole site.
+- `server/` — the backend API. See [server/README.md](server/README.md).
 
 ## Photos
 
-Real event photography has not been supplied yet, so every photo slot on the site is filled with a styled placeholder (gradient + decorative pattern + caption). Each placeholder carries a `data-photo-slot="..."` attribute naming exactly what photo belongs there — search the codebase for `data-photo-slot` or open `src/components/ImagePlaceholder.jsx` to see how to swap in real images (replace the placeholder with an `<img>` or background image using the same rounded/aspect-ratio wrapper).
+The navbar/footer logo and homepage hero photo are real ARCA assets (`src/assets/logo.png`, `src/assets/hero-cover.jpg`). Every other photo slot on the site is still a styled placeholder (gradient + decorative pattern + caption) until more real photography is supplied. Each placeholder carries a `data-photo-slot="..."` attribute naming exactly what photo belongs there — search the codebase for `data-photo-slot` or open `src/components/ImagePlaceholder.jsx` to see how to swap one in (replace it with an `<img>` using the same rounded/aspect-ratio wrapper).
 
-## Donation & contact forms
+## Donations, forms & admin panel
 
-The Donate, Contact, Volunteer, and Newsletter forms are fully interactive on the front end but are **not wired to any backend or payment processor**. Before launch:
+The Donate, Contact, Volunteer, and Newsletter forms are wired to a real backend (`server/`) — submissions are saved to a PostgreSQL database, and donations go through Stripe Checkout. None of this works until the backend is deployed and configured (see below) — until then, submitting a form will show an error because `VITE_API_URL` has nowhere real to point.
 
-- Connect a real payment processor (Stripe, PayPal, etc.) to the Donate page (`src/pages/Donate.jsx`).
-- Connect the Contact/Volunteer/Newsletter forms to an email service, CRM, or mailing list provider (e.g. Formspree, Mailchimp, Buttondown).
+### Admin panel
+
+A login-gated admin area lives at `/#/admin/login` (e.g. `https://infohusonmubarak-cloud.github.io/ARCA/#/admin/login`). It's part of this same frontend build — protection comes from the backend requiring a valid JWT on every admin API call, not from the route being hidden. From it you can:
+
+- View a dashboard: total raised, recent donations, a monthly-totals bar chart.
+- View volunteer sign-ups and mark them contacted.
+- View contact form submissions and mark them read.
+- View and export (CSV) the newsletter subscriber list.
+
+Admin accounts are created from the command line (see `server/README.md`) — there's no self-service sign-up, by design.
 
 ## Notes on tone
 

@@ -4,6 +4,7 @@ import Reveal from "../components/Reveal";
 import SectionHeading from "../components/SectionHeading";
 import ImagePlaceholder from "../components/ImagePlaceholder";
 import { PetalMark, Sunburst } from "../components/Motif";
+import { api } from "../lib/api";
 
 const PRESETS = [25, 50, 100, 250];
 
@@ -14,53 +15,36 @@ const BREAKDOWN = [
   { amount: "$250", desc: "Venue and materials for a full-day cultural festival for one camp block.", palette: "rose" },
 ];
 
-const METHODS = [
-  { name: "Credit / Debit Card", note: "Visa, Mastercard, American Express" },
-  { name: "PayPal", note: "Pay securely with your PayPal account" },
-  { name: "Bank Transfer", note: "Direct transfer — details provided after selection" },
-  { name: "Mobile Payment", note: "bKash / Nagad, for supporters in Bangladesh" },
-];
-
 export default function Donate() {
   const [recurring, setRecurring] = useState(false);
   const [amount, setAmount] = useState(50);
   const [custom, setCustom] = useState("");
-  const [method, setMethod] = useState(METHODS[0].name);
-  const [submitted, setSubmitted] = useState(false);
   const [donorName, setDonorName] = useState("");
+  const [donorEmail, setDonorEmail] = useState("");
+  const [website, setWebsite] = useState(""); // honeypot
+  const [status, setStatus] = useState("idle"); // idle | loading | error
+  const [error, setError] = useState("");
 
   const effectiveAmount = custom ? Number(custom) : amount;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setStatus("loading");
+    setError("");
+    try {
+      const { url } = await api.createDonationCheckout({
+        amountCents: Math.round(effectiveAmount * 100),
+        frequency: recurring ? "MONTHLY" : "ONE_TIME",
+        donorName,
+        donorEmail,
+        website,
+      });
+      window.location.href = url; // redirect to Stripe's hosted Checkout page
+    } catch (err) {
+      setStatus("error");
+      setError(err.message || "Something went wrong starting checkout. Please try again.");
+    }
   };
-
-  if (submitted) {
-    return (
-      <div className="min-h-[80vh] flex items-center justify-center bg-teal-950 pt-24 px-6">
-        <Reveal className="max-w-lg text-center">
-          <PetalMark className="w-16 h-16 mx-auto text-saffron-400 mb-6" />
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-white mb-4">
-            Shukria, {donorName.split(" ")[0] || "friend"}.
-          </h1>
-          <p className="text-white/75 leading-relaxed mb-3">
-            Your {recurring ? "monthly" : "one-time"} gift of{" "}
-            <span className="text-saffron-300 font-semibold">${effectiveAmount || 0}</span> helps
-            keep Rohingya poetry, song, and story alive for the next generation.
-          </p>
-          <p className="text-white/60 text-sm leading-relaxed mb-8">
-            This is a demonstration confirmation — no payment has actually been processed. Connect
-            a real payment processor (Stripe, PayPal, etc.) before taking this live.
-          </p>
-          <NavLink to="/" className="btn-primary">
-            Return Home
-          </NavLink>
-        </Reveal>
-      </div>
-    );
-  }
 
   return (
     <div>
@@ -197,39 +181,33 @@ export default function Donate() {
                     id="donor-email"
                     type="email"
                     required
+                    value={donorEmail}
+                    onChange={(e) => setDonorEmail(e.target.value)}
                     className="w-full rounded-xl border border-teal-900/15 px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
                   />
                 </div>
               </div>
 
-              {/* Payment method */}
-              <div>
-                <p className="text-sm font-semibold text-teal-950 mb-3">Payment method</p>
-                <div className="grid sm:grid-cols-2 gap-3">
-                  {METHODS.map((m) => (
-                    <button
-                      type="button"
-                      key={m.name}
-                      onClick={() => setMethod(m.name)}
-                      className={`text-left rounded-xl border px-4 py-3 transition-all duration-200 ${
-                        method === m.name
-                          ? "border-terracotta-500 bg-terracotta-50"
-                          : "border-teal-900/15 hover:border-teal-900/30"
-                      }`}
-                    >
-                      <p className="text-sm font-semibold text-teal-950">{m.name}</p>
-                      <p className="text-xs text-ink-soft/60 mt-0.5">{m.note}</p>
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <input
+                type="text"
+                name="website"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                className="hidden"
+                aria-hidden="true"
+              />
 
-              <button type="submit" className="btn-primary w-full text-base py-4">
-                Donate ${effectiveAmount || 0}
-                {recurring ? " / month" : ""}
+              <button type="submit" disabled={status === "loading"} className="btn-primary w-full text-base py-4">
+                {status === "loading"
+                  ? "Redirecting to secure checkout…"
+                  : `Donate $${effectiveAmount || 0}${recurring ? " / month" : ""}`}
               </button>
+              {status === "error" && <p className="text-sm text-center text-rose-700">{error}</p>}
               <p className="text-xs text-center text-ink-soft/50">
-                Demo checkout — no live payment processor is connected yet.
+                You'll enter your card details on Stripe's secure checkout page — ARCA never sees
+                or stores your card number.
               </p>
             </form>
           </Reveal>

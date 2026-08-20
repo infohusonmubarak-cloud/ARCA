@@ -31,7 +31,13 @@ jobs:
         run: npm ci
 
       - name: Build
+        # VITE_API_URL is baked into the JS bundle at build time (Vite only
+        # reads env vars at build, not at runtime). Set it under Settings →
+        # Secrets and variables → Actions → Variables as VITE_API_URL,
+        # pointing at the deployed backend, e.g. https://arca-api.onrender.com
         run: npm run build
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

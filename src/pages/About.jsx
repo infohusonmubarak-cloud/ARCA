@@ -1,3 +1,4 @@
+import { NavLink } from "react-router-dom";
 import Reveal from "../components/Reveal";
 import SectionHeading from "../components/SectionHeading";
 import ImagePlaceholder from "../components/ImagePlaceholder";
@@ -110,6 +111,19 @@ export default function About() {
             </p>
           </Reveal>
         </div>
+        <Reveal delay={250} className="container-arca mt-6">
+          <div className="rounded-2xl border border-teal-900/10 bg-white px-7 py-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="eyebrow mb-1">Governance</p>
+              <p className="font-serif text-lg font-semibold text-teal-950">
+                Curious how ARCA is structured and led?
+              </p>
+            </div>
+            <NavLink to="/constitution" className="btn-outline shrink-0">
+              Read Our Constitution
+            </NavLink>
+          </div>
+        </Reveal>
       </section>
 
       {/* Timeline */}
