@@ -14,6 +14,7 @@ import DonateSuccess from "./pages/DonateSuccess";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 import AdminApp from "./admin/AdminApp";
+import { libraryRoutes } from "./library/routes";
 
 function PublicSite() {
   return (
@@ -31,6 +32,7 @@ function PublicSite() {
           <Route path="/donate" element={<Donate />} />
           <Route path="/donate/success" element={<DonateSuccess />} />
           <Route path="/contact" element={<Contact />} />
+          {libraryRoutes}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
