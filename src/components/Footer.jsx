@@ -27,6 +27,8 @@ export default function Footer() {
             <li><NavLink to="/constitution" className="hover:text-white transition">Our Constitution</NavLink></li>
             <li><NavLink to="/programs" className="hover:text-white transition">Our Programs</NavLink></li>
             <li><NavLink to="/gallery" className="hover:text-white transition">Gallery &amp; Stories</NavLink></li>
+            <li><NavLink to="/library" className="hover:text-white transition">Library</NavLink></li>
+<li><NavLink to="/submit" className="hover:text-white transition">Submit Your Work</NavLink></li>
             <li><NavLink to="/get-involved" className="hover:text-white transition">Get Involved</NavLink></li>
             <li><NavLink to="/donate" className="hover:text-white transition">Donate</NavLink></li>
           </ul>
