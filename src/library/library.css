@@ -1,0 +1,45 @@
+/* Library section styles. Imported once from routes.jsx. */
+
+/* Fonts: add the Google Fonts <link> from LIBRARY-SETUP.md to index.html so these load. */
+.font-hanifi { font-family: 'Noto Sans Hanifi Rohingya', 'Noto Sans Arabic', serif; }
+.font-arabic { font-family: 'Noto Naskh Arabic', 'Noto Sans Arabic', serif; }
+
+/* Gentle fade-up when a page or card appears */
+@keyframes lib-fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.lib-fade { animation: lib-fade-up 0.5s ease-out both; }
+
+/* Slide-in drawer */
+@keyframes lib-slide-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+.lib-drawer { animation: lib-slide-in 0.25s ease-out both; }
+
+/* Soft pattern for the hero (dots) */
+.lib-pattern {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Skeleton shimmer while loading */
+@keyframes lib-shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.lib-skeleton {
+  background: linear-gradient(90deg, #eceff1 25%, #f6f7f8 50%, #eceff1 75%);
+  background-size: 800px 100%;
+  animation: lib-shimmer 1.4s infinite linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lib-fade, .lib-drawer, .lib-skeleton { animation: none; }
+}
+
+/* Phone bottom bar: leave room so it never covers the footer */
+@media (max-width: 767px) {
+  body:has([data-lib-bar]) { padding-bottom: 56px; }
+}
