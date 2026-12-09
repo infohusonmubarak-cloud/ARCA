@@ -37,7 +37,11 @@ export default function Navbar() {
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        solid ? "bg-teal-900/95 backdrop-blur-md shadow-soft py-2" : "bg-transparent py-5"
+        open
+          ? "bg-teal-900 py-2"
+          : solid
+          ? "bg-teal-900/95 backdrop-blur-md shadow-soft py-2"
+          : "bg-transparent py-5"
       }`}
     >
       <nav className="container-arca flex items-center justify-between">
@@ -87,7 +91,7 @@ export default function Navbar() {
       </nav>
 
       <div
-        className={`lg:hidden fixed inset-0 top-0 bg-teal-900 transition-all duration-300 ${
+        className={`lg:hidden fixed inset-0 top-0 overflow-y-auto bg-teal-900 transition-all duration-300 ${
           open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
       >
